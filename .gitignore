@@ -1,20 +1,16 @@
-# Compiled python modules.
+# Python environments
+uflow/.venv/
+
+# Generated optical flow videos
+uflow/billiards_flow_only.mp4
+uflow/billiards_flow_side_by_side.mp4
+
+# Training checkpoints
+uflow/checkpoints/
+
+# Generated datasets
+uflow/data/billiards_dataset/
+
+# Python cache
+__pycache__/
 *.pyc
-
-# Byte-compiled
-_pycache__/
-.cache/
-
-# Python egg metadata, regenerated from source files by setuptools.
-/*.egg-info
-.eggs/
-
-# PyPI distribution artifacts.
-build/
-dist/
-
-# Tests
-.pytest_cache/
-
-# Other
-*.DS_Store
