@@ -140,7 +140,10 @@ def compute_range_map(flow,
   input_shape = flow.shape.as_list()
   if len(input_shape) != 4:
     raise NotImplementedError()
-  batch_size, input_height, input_width, _ = input_shape
+  batch_size = tf.shape(flow)[0]
+  input_height = tf.shape(flow)[1]
+  input_width = tf.shape(flow)[2]
+  _ = tf.shape(flow)[3]
 
   flow_height = input_height
   flow_width = input_width
@@ -176,7 +179,11 @@ def compute_range_map(flow,
   coords_floor = tf.cast(coords_floor, 'int32')
 
   # Define a batch offset for flattened indexes into all pixels.
-  batch_range = tf.reshape(tf.range(batch_size), [batch_size, 1, 1])
+  # batch_range = tf.reshape(tf.range(batch_size), [batch_size, 1, 1])
+  batch_range = tf.reshape(
+    tf.range(batch_size),
+    tf.stack([batch_size, 1, 1])
+)
   idx_batch_offset = tf.tile(
       batch_range, [1, flow_height, flow_width]) * output_height * output_width
 
@@ -222,9 +229,19 @@ def compute_range_map(flow,
   weights = tf.concat(weights_list, axis=0)
 
   # Sum up weights for each pixel and reshape the result.
+  # counts = tf.math.unsorted_segment_sum(
+  #     weights, idxs, batch_size * output_height * output_width)
+  # count_image = tf.reshape(counts, [batch_size, output_height, output_width, 1])
+
+  num_segments = batch_size * output_height * output_width
+
   counts = tf.math.unsorted_segment_sum(
-      weights, idxs, batch_size * output_height * output_width)
-  count_image = tf.reshape(counts, [batch_size, output_height, output_width, 1])
+    weights, idxs, num_segments)
+
+  count_image = tf.reshape(
+    counts,
+    tf.stack([batch_size, output_height, output_width, 1])
+  )
 
   if downsampling_factor > 1:
     # Normalize the count image so that downsampling does not affect the counts.
